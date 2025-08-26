@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>참가확인증 발급</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; margin-top: 30px; background-color: #f0f0f0; }
+        canvas { background-color: white; border: 1px solid #ccc; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        a { display: inline-block; padding: 12px 25px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; margin-top: 20px; }
+        a:hover { background-color: #0056b3; }
+        #loader { font-size: 1.2em; }
+    </style>
+</head>
+<body>
+    <h1>참가확인증</h1>
+    <p>아래 이미지를 확인하시고 다운로드하세요.</p>
+    <p id="loader">이수증을 생성하는 중입니다...</p>
+    <canvas id="certificateCanvas" style="display: none;"></canvas>
+    <a id="downloadLink" href="#" style="display: none;">이미지 다운로드</a>
+
+    <script>
+        window.onload = function() {
+            // 1. URL에서 이름과 기관 정보 가져오기
+            const urlParams = new URLSearchParams(window.location.search);
+            const name = urlParams.get('name') || '참가자'; // 이름이 없으면 '참가자'로 표시
+            const institution = urlParams.get('institution') || '소속 기관'; // 기관이 없으면 '소속 기관'으로 표시
+
+            // 2. 캔버스(그림판)와 그리기 도구 준비
+            const canvas = document.getElementById('certificateCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // 3. 배경 이미지 불러오기 (실제로는 resources 폴더의 이미지를 사용해야 함)
+            //    여기서는 임시로 같은 폴더에 '참가확인증_2025001.png' 파일이 있다고 가정합니다.
+            const templateImage = new Image();
+            templateImage.src = '참가확인증_2025001.png'; // 이수증 배경 이미지 파일 경로
+            
+            templateImage.onload = function() {
+                // 4. 캔버스 크기를 이미지에 맞추고 배경 그리기
+                canvas.width = templateImage.width;
+                canvas.height = templateImage.height;
+                ctx.drawImage(templateImage, 0, 0);
+
+                // 5. 텍스트 스타일 설정 (폰트, 크기, 색상)
+                ctx.font = '22px Arial';
+                ctx.fillStyle = 'black';
+
+                // 6. 이름과 기관명 그리기 (좌표는 배경 이미지에 맞게 조정 필요)
+                ctx.fillText(institution, 230, 267); // 기관명 텍스트와 위치 (x, y)
+                ctx.fillText(name, 230, 307);        // 성명 텍스트와 위치 (x, y)
+
+                // 7. 다운로드 링크 설정 및 화면에 표시
+                const downloadLink = document.getElementById('downloadLink');
+                downloadLink.href = canvas.toDataURL('image/png');
+                downloadLink.download = name + '_참가확인증.png';
+
+                document.getElementById('loader').style.display = 'none';
+                canvas.style.display = 'block';
+                downloadLink.style.display = 'inline-block';
+            };
+
+            templateImage.onerror = function() {
+                document.getElementById('loader').innerText = '배경 이미지를 불러올 수 없습니다. 파일 경로를 확인해주세요.';
+            }
+        };
+    </script>
+</body>
+</html>
